@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALLSTAR PICKLEBALL CLUB - POS & Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kantumruy Pro (Khmer) + Plus Jakarta Sans (English/Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+            khmer: ['"Kantumruy Pro"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0f172a',
+              slate: '#1e293b',
+              emerald: '#10b981',
+              emeraldDark: '#059669',
+              lime: '#a3e635',
+              limeHover: '#84cc16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .kh {
+      font-family: 'Kantumruy Pro', sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Thermal Receipt Print Styles */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receipt-print-area, #receipt-print-area * {
+        visibility: visible;
+      }
+      #receipt-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 80mm;
+        padding: 4mm;
+        margin: 0;
+        background: white;
+        color: black;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-brand-navy text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-emerald to-brand-lime flex items-center justify-center text-brand-navy shadow-md shrink-0">
+          <!-- Pickleball SVG Icon -->
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-3 5.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5S7.5 9.83 7.5 9 8.17 7.5 9 7.5zm6 0c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zM7 13c0-.83.67-1.5 1.5-1.5S10 12.17 10 13s-.67 1.5-1.5 1.5S7 13.83 7 13zm5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3.5-3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-tight">
+              ALLSTAR PICKLEBALL CLUB
+            </h1>
+            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-brand-lime text-brand-navy">
+              Battambang
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 kh">
+            ក្លឹបអលស្តារផិក្លូលប៊ល • <span class="text-brand-lime font-semibold">LEARN • PLAY • IMPROVE • ENJOY</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Center Status & Live Clock -->
+      <div class="hidden xl:flex items-center gap-4 bg-slate-800/80 px-4 py-1.5 rounded-2xl border border-slate-700/80 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="club-open-dot" class="w-2.5 h-2.5 rounded-full bg-brand-emerald animate-pulse"></span>
+          <span id="club-open-status" class="font-semibold text-emerald-300 kh">កំពុងបើកដំណើរការ</span>
+        </div>
+        <span class="text-slate-600">|</span>
+        <div class="text-slate-300">
+          <i class="fa-regular fa-clock text-brand-lime mr-1"></i>
+          <span id="live-clock" class="font-mono font-bold text-white">--:--:--</span>
+        </div>
+        <span class="text-slate-600">|</span>
+        <div class="text-slate-300">
+          <span class="text-slate-400">Rate:</span>
+          <span id="header-exchange-rate" class="font-bold text-brand-lime">$1 = 4,100 ៛</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Staff Selector & Settings -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Attendant Dropdown -->
+        <div class="flex items-center bg-slate-800 rounded-xl px-2.5 py-1.5 border border-slate-700">
+          <i class="fa-solid fa-user-tie text-brand-lime text-xs mr-2"></i>
+          <select id="attendant-select" onchange="changeAttendant(this.value)" class="bg-transparent text-xs sm:text-sm font-medium text-white focus:outline-none kh cursor-pointer">
+            <option value="រិទ្ធ ឧត្ដមប្រាជ្ញា (Rith Oudompragna)" class="bg-slate-900">រិទ្ធ ឧត្ដមប្រាជ្ញា (Rith Oudompragna)</option>
+            <option value="តុង ប៊ុនសុង (Tong Bunsong)" class="bg-slate-900">តុង ប៊ុនសុង (Tong Bunsong)</option>
+            <option value="Admin / Owner" class="bg-slate-900">Admin / Owner</option>
+          </select>
+        </div>
+
+        <!-- Settings & Price List Button -->
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-xl border border-slate-700 text-xs sm:text-sm font-semibold transition">
+          <i class="fa-solid fa-sliders text-brand-lime"></i>
+          <span class="hidden sm:inline kh">តម្លៃ & កំណត់</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN NAVIGATION TABS -->
+    <nav class="bg-slate-900/95 border-t border-slate-800">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 flex overflow-x-auto no-scrollbar gap-1 sm:gap-2 py-1.5">
+        <button onclick="switchTab('courts')" id="tab-btn-courts" class="nav-tab active flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-brand-emerald text-brand-navy shadow">
+          <i class="fa-solid fa-table-tennis-paddle-ball"></i>
+          <span class="kh">តារាង & ម៉ោងលេង (Courts)</span>
+          <span id="badge-active-courts" class="px-1.5 py-0.5 text-[10px] rounded-full bg-brand-navy text-white">0/3</span>
+        </button>
+
+        <button onclick="switchTab('pos')" id="tab-btn-pos" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-cash-register"></i>
+          <span class="kh">គិតលុយ (POS Checkout)</span>
+          <span id="badge-cart-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-brand-lime text-brand-navy font-extrabold">0</span>
+        </button>
+
+        <button onclick="switchTab('schedule')" id="tab-btn-schedule" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span class="kh">ម៉ោងបើក-បិទ & កម្មវិធី (Schedule)</span>
+        </button>
+
+        <button onclick="switchTab('reports')" id="tab-btn-reports" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span class="kh">របាយការណ៍លក់ (Sales Report)</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: COURT BOOKING & LIVE TIMER DASHBOARD                          -->
+    <!-- =================================================================== -->
+    <section id="view-courts" class="tab-view space-y-6">
+      <!-- Top Info Banner -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 bg-emerald-50 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-200 font-semibold">
+            <i class="fa-solid fa-sun text-amber-500"></i>
+            <span class="kh">តម្លៃពេលថ្ងៃ (Daytime):</span>
+            <span id="banner-day-rate" class="font-extrabold">$6.00 / ម៉ោង</span>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-3 py-1.5 rounded-xl font-semibold">
+            <i class="fa-solid fa-moon text-brand-lime"></i>
+            <span class="kh">ពេលល្ងាច / ចុងសប្តាហ៍ (Peak/Weekend):</span>
+            <span id="banner-peak-rate" class="font-extrabold text-brand-lime">$8.00 / ម៉ោង</span>
+          </div>
+          <div class="text-slate-500 text-xs kh">
+            <i class="fa-solid fa-location-dot text-brand-emerald mr-1"></i>
+            ខាងលិចផ្សារណាត់ ក្រុងបាត់ដំបង • Tel: 093 388 688
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openBookingModal()" class="bg-brand-navy hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-calendar-plus text-brand-lime"></i>
+            <span class="kh">+ កក់តារាងទុកមុន (Advance Booking)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 INDOOR COURTS VISUAL GRID -->
+      <div id="courts-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Court cards rendered dynamically via JS -->
+      </div>
+
+      <!-- DAILY TIMELINE (7:00 AM - 9:00 PM) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 kh">
+              <i class="fa-solid fa-timeline text-brand-emerald mr-2"></i>
+              តារាងកក់ប្រចាំថ្ងៃ (Daily Court Timeline: 07:00 AM - 09:00 PM)
+            </h2>
+            <p class="text-xs text-slate-500 kh">ចុចលើប្រអប់ម៉ោងទំនេរដើម្បីកក់តារាងទុកមុន ឬពិនិត្យមើលការកក់</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="date" id="timeline-date" onchange="renderTimeline()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:border-brand-emerald">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <div id="timeline-container" class="min-w-[850px]">
+            <!-- Timeline rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: POS & QUICK CHECKOUT                                         -->
+    <!-- =================================================================== -->
+    <section id="view-pos" class="tab-view hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left 7/8 Columns: Categories & Product Grid -->
+        <div class="lg:col-span-7 xl:col-span-8 space-y-4">
+          <!-- Search & Category Filter Bar -->
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="relative flex-1 min-w-[220px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="pos-search" oninput="renderPosItems()" placeholder="ស្វែងរកទំនិញ ឬសេវាកម្ម... (Search items...)" class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-emerald kh">
+              </div>
+              <button onclick="openCustomItemModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition kh">
+                <i class="fa-solid fa-plus text-brand-emerald"></i> បញ្ចូលតម្លៃផ្ទាល់ខ្លួន
+              </button>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex overflow-x-auto gap-2 pb-1 no-scrollbar">
+              <button onclick="setPosCategory('all')" data-cat="all" class="pos-cat-btn active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-brand-navy text-white transition kh">
+                ទាំងអស់ (All)
+              </button>
+              <button onclick="setPosCategory('courts_sessions')" data-cat="courts_sessions" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition kh">
+                <i class="fa-solid fa-table-tennis-paddle-ball mr-1 text-brand-emerald"></i> តារាង & កម្មវិធីលេង
+              </button>
+              <button onclick="setPosCategory('rentals')" data-cat="rentals" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition kh">
+                <i class="fa-solid fa-toolbox mr-1 text-blue-500"></i> ជួលសម្ភារៈ & សេវាកម្ម
+              </button>
+              <button onclick="setPosCategory('drinks')" data-cat="drinks" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition kh">
+                <i class="fa-solid fa-bottle-water mr-1 text-amber-500"></i> ភេសជ្ជៈ & អាហារសម្រន់
+              </button>
+              <button onclick="setPosCategory('shop')" data-cat="shop" class="pos-cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition kh">
+                <i class="fa-solid fa-bag-shopping mr-1 text-purple-500"></i> សម្ភារៈកីឡា (Pro Shop)
+              </button>
+            </div>
+          </div>
+
+          <!-- Items Grid -->
+          <div id="pos-items-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
+            <!-- Product cards rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Right 5/4 Columns: Cart & Checkout Panel -->
+        <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl shadow-md border border-slate-200/90 flex flex-col sticky top-[115px] max-h-[calc(100vh-135px)]">
+          <!-- Cart Header -->
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 rounded-t-2xl">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-brand-emerald/15 text-brand-emerald flex items-center justify-center font-bold">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900 kh">វិក្កយបត្រគិតលុយ (Current Order)</h3>
+                <p class="text-[11px] text-slate-500 kh">បញ្ចូលទំនិញ ឬគិតលុយតារាង</p>
+              </div>
+            </div>
+            <button onclick="clearCart()" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50 transition kh">
+              <i class="fa-solid fa-trash-can mr-1"></i>សម្អាត
+            </button>
+          </div>
+
+          <!-- Customer & Court Link Inputs -->
+          <div class="p-3 border-b border-slate-100 grid grid-cols-2 gap-2 bg-white">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1 kh">ឈ្មោះអតិថិជន / លេខទូរស័ព្ទ</label>
+              <input type="text" id="cart-customer" placeholder="Walk-in Guest" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-brand-emerald kh">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1 kh">ភ្ជាប់ជាមួយតារាង (Court)</label>
+              <select id="cart-court-link" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-brand-emerald font-semibold">
+                <option value="None">ទូទៅ (General / Walk-in)</option>
+                <option value="Court 1">Court 1 (តារាងទី ១)</option>
+                <option value="Court 2">Court 2 (តារាងទី ២)</option>
+                <option value="Court 3">Court 3 (តារាងទី ៣)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cart Items List -->
+          <div id="cart-items-list" class="flex-1 overflow-y-auto p-3 space-y-2 min-h-[160px]">
+            <!-- Cart items rendered dynamically -->
+          </div>
+
+          <!-- Totals & Payment Section -->
+          <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl space-y-3">
+            <!-- Discount Row -->
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-600 kh">បញ្ចុះតម្លៃ (Discount):</span>
+              <div class="flex items-center gap-1">
+                <input type="number" id="cart-discount-val" value="0" min="0" step="0.5" oninput="updateCartTotals()" class="w-20 px-2 py-1 text-right font-bold border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-brand-emerald">
+                <select id="cart-discount-type" onchange="updateCartTotals()" class="px-2 py-1 font-bold border border-slate-300 rounded-lg bg-white focus:outline-none">
+                  <option value="usd">$</option>
+                  <option value="pct">%</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Subtotal & Grand Total -->
+            <div class="space-y-1 pt-1 border-t border-slate-200/80">
+              <div class="flex justify-between text-xs text-slate-500">
+                <span class="kh">សរុបបឋម (Subtotal):</span>
+                <span id="cart-subtotal" class="font-bold">$0.00</span>
+              </div>
+              <div class="flex justify-between items-baseline">
+                <span class="text-sm font-extrabold text-slate-900 kh">សរុបត្រូវបង់ (TOTAL):</span>
+                <div class="text-right">
+                  <div id="cart-total-usd" class="text-xl font-black text-brand-emerald">$0.00</div>
+                  <div id="cart-total-khr" class="text-xs font-extrabold text-slate-600">0 ៛</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Method Selector -->
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1.5 kh">វិធីទូទាត់ប្រាក់ (Payment Method)</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="selectPaymentMethod('Cash USD')" data-pm="Cash USD" class="pm-btn active py-2 px-2 rounded-xl border-2 border-brand-emerald bg-emerald-50 text-emerald-900 text-xs font-extrabold flex flex-col items-center gap-0.5 transition">
+                  <i class="fa-solid fa-dollar-sign text-sm"></i>
+                  <span>Cash USD</span>
+                </button>
+                <button type="button" onclick="selectPaymentMethod('Cash KHR')" data-pm="Cash KHR" class="pm-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                  <span class="font-black text-sm leading-none">៛</span>
+                  <span>Cash KHR</span>
+                </button>
+                <button type="button" onclick="selectPaymentMethod('ABA KHQR')" data-pm="ABA KHQR" class="pm-btn py-2 px-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold flex flex-col items-center gap-0.5 transition">
+                  <i class="fa-solid fa-qrcode text-sm text-sky-600"></i>
+                  <span>ABA KHQR</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Cash Tendered & Change Calculator (Visible for Cash) -->
+            <div id="cash-tender-box" class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-slate-700 kh">ប្រាក់ទទួលបាន (<span id="tender-currency-label">USD $</span>):</label>
+                <input type="number" id="cash-received" placeholder="0.00" oninput="calculateChange()" class="w-28 px-2.5 py-1 text-right font-extrabold text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-brand-emerald">
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                <span class="font-bold text-slate-600 kh">ប្រាក់អាប់ (Change):</span>
+                <div class="text-right font-extrabold text-blue-600">
+                  <span id="change-usd">$0.00</span> <span class="text-slate-400">|</span> <span id="change-khr">0 ៛</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Complete Checkout Button -->
+            <button onclick="processCheckout()" class="w-full py-3.5 bg-brand-emerald hover:bg-brand-emeraldDark text-brand-navy font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition transform active:scale-[0.99] kh">
+              <i class="fa-solid fa-circle-check text-lg"></i>
+              <span>ទូទាត់ប្រាក់ & ចេញវិក្កយបត្រ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: WEEKLY CLUB SCHEDULE & OPENING HOURS                         -->
+    <!-- =================================================================== -->
+    <section id="view-schedule" class="tab-view hidden space-y-6">
+      <!-- Opening Hours Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-gradient-to-br from-brand-navy to-slate-800 text-white p-5 rounded-2xl shadow-md border border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-lime">Monday - Friday</span>
+            <i class="fa-regular fa-calendar-check text-brand-lime text-lg"></i>
+          </div>
+          <h3 class="text-lg font-extrabold kh mb-1">ថ្ងៃចន្ទ ដល់ ថ្ងៃសុក្រ</h3>
+          <p id="sched-weekday-hours" class="text-2xl font-black text-white">08:00 AM - 09:00 PM</p>
+          <p class="text-xs text-slate-300 mt-2 kh">
+            • ពេលថ្ងៃ (08:00 - 17:00): <span id="sched-day-price" class="text-brand-lime font-bold">$6.00/hr</span><br>
+            • ពេលល្ងាច (17:00 - 21:00): <span id="sched-night-price" class="text-brand-lime font-bold">$8.00/hr</span>
+          </p>
+        </div>
+
+        <div class="bg-gradient-to-br from-emerald-800 to-teal-900 text-white p-5 rounded-2xl shadow-md border border-emerald-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-lime">Saturday - Sunday</span>
+            <i class="fa-solid fa-sun text-amber-300 text-lg"></i>
+          </div>
+          <h3 class="text-lg font-extrabold kh mb-1">ថ្ងៃសៅរ៍ និង ថ្ងៃអាទិត្យ</h3>
+          <p id="sched-weekend-hours" class="text-2xl font-black text-white">07:00 AM - 09:00 PM</p>
+          <p class="text-xs text-emerald-100 mt-2 kh">
+            • បើកបម្រើសេវាកម្មតាំងពីព្រឹកព្រលឹម 07:00 AM<br>
+            • តម្លៃចុងសប្តាហ៍ (Weekend Rate): <span id="sched-wknd-price" class="text-brand-lime font-bold">$8.00/hr</span>
+          </p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-emerald">Club Info & Contact</span>
+            <h3 class="text-lg font-extrabold text-slate-900 kh mt-1">ព័ត៌មានទំនាក់ទំនងក្លឹប</h3>
+            <p class="text-xs text-slate-600 kh mt-2 leading-relaxed">
+              <i class="fa-solid fa-location-dot text-brand-emerald mr-1.5"></i>
+              ក្នុងបរិវេណ Allstar Sport Club ខាងលិចផ្សារណាត់ ក្រុងបាត់ដំបង
+            </p>
+            <p class="text-sm font-extrabold text-slate-900 mt-2">
+              <i class="fa-solid fa-phone-volume text-brand-emerald mr-1.5"></i> 093 388 688
+            </p>
+          </div>
+          <button onclick="openSettingsModal()" class="mt-3 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition kh">
+            <i class="fa-solid fa-pen-to-square mr-1"></i> កែប្រែម៉ោងបើក-បិទ និងតម្លៃ
+          </button>
+        </div>
+      </div>
+
+      <!-- Weekly Programs Grid -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 kh">
+              <i class="fa-solid fa-trophy text-amber-500 mr-2"></i>
+              កម្មវិធីលេងប្រចាំសប្តាហ៍ (Weekly Club Programs)
+            </h2>
+            <p class="text-xs text-slate-500 kh">ចុច "ចុះឈ្មោះចូលលេង (Enroll to POS)" ដើម្បីបញ្ចូលថ្លៃសេវាកម្មទៅកាន់ម៉ាស៊ីនគិតលុយភ្លាមៗ</p>
+          </div>
+        </div>
+
+        <div id="weekly-programs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Weekly programs rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SALES REPORT & SHIFT SUMMARY                                 -->
+    <!-- =================================================================== -->
+    <section id="view-reports" class="tab-view hidden space-y-6">
+      <!-- Report Header & Actions -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 kh">
+            <i class="fa-solid fa-chart-line text-brand-emerald mr-2"></i>
+            របាយការណ៍លក់ និងសង្ខេបវេន (Sales Report & Shift Summary)
+          </h2>
+          <p class="text-xs text-slate-500 kh">តាមដានចំណូលប្រចាំថ្ងៃជាប្រាក់ដុល្លារ ($) និងប្រាក់រៀល (៛)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="date" id="report-date-filter" onchange="renderReports()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-700">
+          <button onclick="exportReportCSV()" class="bg-brand-navy hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-file-csv text-brand-lime"></i>
+            <span>Export CSV / Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold text-slate-500 uppercase kh">ចំណូលសរុប (Total Revenue)</p>
+          <h3 id="rep-total-usd" class="text-2xl font-black text-brand-emerald mt-1">$0.00</h3>
+          <p id="rep-total-khr" class="text-xs font-bold text-slate-600 mt-0.5">0 ៛</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold text-slate-500 uppercase kh">ចំនួនវិក្កយបត្រ (Transactions)</p>
+          <h3 id="rep-tx-count" class="text-2xl font-black text-slate-900 mt-1">0</h3>
+          <p class="text-xs text-slate-500 mt-0.5 kh">វិក្កយបត្រដែលបានទូទាត់រួច</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold text-slate-500 uppercase kh">ប្រាក់សុទ្ធ (Cash USD / KHR)</p>
+          <h3 id="rep-cash-total" class="text-2xl font-black text-amber-600 mt-1">$0.00</h3>
+          <p id="rep-cash-khr" class="text-xs font-bold text-slate-500 mt-0.5">0 ៛</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-xs font-bold text-slate-500 uppercase kh">ABA KHQR / ផ្ទេរប្រាក់</p>
+          <h3 id="rep-khqr-total" class="text-2xl font-black text-sky-600 mt-1">$0.00</h3>
+          <p id="rep-khqr-khr" class="text-xs font-bold text-slate-500 mt-0.5">0 ៛</p>
+        </div>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-3 kh">ចំណូលតាមប្រភេទសេវាកម្ម (Revenue by Category)</h3>
+        <div id="rep-category-breakdown" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Transaction History Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900 kh">ប្រវត្តិការលក់ (Transaction History)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase">
+                <th class="py-3 px-4">Receipt #</th>
+                <th class="py-3 px-4">Time</th>
+                <th class="py-3 px-4">Customer / Court</th>
+                <th class="py-3 px-4">Items</th>
+                <th class="py-3 px-4">Payment</th>
+                <th class="py-3 px-4 text-right">Total (USD / KHR)</th>
+                <th class="py-3 px-4 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rep-tx-table" class="divide-y divide-slate-100 text-xs">
+              <!-- Rows rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: START WALK-IN COURT SESSION                                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-start-court" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-extrabold text-base kh">
+          <i class="fa-solid fa-play text-brand-lime mr-2"></i>
+          បើកម៉ោងលេង (<span id="start-court-title">Court 1</span>)
+        </h3>
+        <button onclick="closeModal('modal-start-court')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <input type="hidden" id="start-court-id">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 kh">ឈ្មោះភ្ញៀវ ឬ លេខទូរស័ព្ទ (Customer Name / Phone)</label>
+          <input type="text" id="start-court-customer" placeholder="ឧ. បង សុខា / 012 345 678" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-brand-emerald kh">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">ប្រភេទម៉ោង (Mode)</label>
+            <select id="start-court-mode" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand-emerald kh">
+              <option value="open">រាប់ម៉ោងបន្ត (Open Stopwatch)</option>
+              <option value="fixed">កំណត់ម៉ោង (Fixed Duration)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">រយៈពេល (Hours)</label>
+            <select id="start-court-hours" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand-emerald">
+              <option value="1">1.0 ម៉ោង (1 hr)</option>
+              <option value="1.5">1.5 ម៉ោង (1.5 hrs)</option>
+              <option value="2" selected>2.0 ម៉ោង (2 hrs)</option>
+              <option value="3">3.0 ម៉ោង (3 hrs)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 kh">អត្រាតម្លៃក្នុង ១ ម៉ោង (Hourly Rate $)</label>
+          <select id="start-court-rate" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-brand-emerald focus:outline-none focus:border-brand-emerald">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button onclick="closeModal('modal-start-court')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm kh">បោះបង់</button>
+          <button onclick="confirmStartCourt()" class="flex-1 py-2.5 bg-brand-emerald hover:bg-brand-emeraldDark text-brand-navy font-extrabold rounded-xl text-sm shadow kh">ចាប់ផ្តើមរាប់ម៉ោង</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: QUICK ADD ITEMS TO ACTIVE COURT TAB                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-court-tab" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-extrabold text-base kh">
+          <i class="fa-solid fa-cart-plus text-brand-lime mr-2"></i>
+          បន្ថែមទំនិញចូលតារាង (<span id="courttab-title">Court 1</span>)
+        </h3>
+        <button onclick="closeModal('modal-court-tab')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <input type="hidden" id="courttab-court-id">
+        <p class="text-xs text-slate-500 kh">ចុចលើភេសជ្ជៈ បាល់ ឬដងវាយ ដើម្បីកត់ចូលវិក្កយបត្រតារាងនេះ៖</p>
+        <div id="courttab-quick-items" class="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="border-t border-slate-200 pt-3">
+          <h4 class="text-xs font-extrabold text-slate-700 mb-2 kh">បញ្ជីទំនិញបានកត់ចូលតារាងនេះ (Current Tab Items):</h4>
+          <div id="courttab-current-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button onclick="closeModal('modal-court-tab')" class="px-5 py-2.5 bg-brand-navy text-white font-bold rounded-xl text-sm kh">រួចរាល់ (Done)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: ADVANCE BOOKING MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="modal-booking" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-extrabold text-base kh">
+          <i class="fa-solid fa-calendar-plus text-brand-lime mr-2"></i>
+          កក់តារាងទុកមុន (Advance Court Booking)
+        </h3>
+        <button onclick="closeModal('modal-booking')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">ជ្រើសរើសតារាង (Court)</label>
+            <select id="book-court" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold">
+              <option value="1">Court 1 (តារាងទី ១)</option>
+              <option value="2">Court 2 (តារាងទី ២)</option>
+              <option value="3">Court 3 (តារាងទី ៣)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">កាលបរិច្ឆេទ (Date)</label>
+            <input type="date" id="book-date" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">ម៉ោងចាប់ផ្តើម (Start Hour)</label>
+            <select id="book-start-hour" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold">
+              <option value="7">07:00 AM</option>
+              <option value="8">08:00 AM</option>
+              <option value="9">09:00 AM</option>
+              <option value="10">10:00 AM</option>
+              <option value="11">11:00 AM</option>
+              <option value="12">12:00 PM</option>
+              <option value="13">01:00 PM</option>
+              <option value="14">02:00 PM</option>
+              <option value="15">03:00 PM</option>
+              <option value="16">04:00 PM</option>
+              <option value="17" selected>05:00 PM</option>
+              <option value="18">06:00 PM</option>
+              <option value="19">07:00 PM</option>
+              <option value="20">08:00 PM</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">រយៈពេល (Duration)</label>
+            <select id="book-duration" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold">
+              <option value="1">1 ម៉ោង (1 hr)</option>
+              <option value="2" selected>2 ម៉ោង (2 hrs)</option>
+              <option value="3">3 ម៉ោង (3 hrs)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 kh">ឈ្មោះអ្នកកក់ (Customer Name)</label>
+          <input type="text" id="book-name" placeholder="ឈ្មោះភ្ញៀវ..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm kh">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 kh">លេខទូរស័ព្ទ (Phone Number)</label>
+          <input type="text" id="book-phone" placeholder="093 xxx xxx" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button onclick="closeModal('modal-booking')" class="flex-1 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-sm kh">បោះបង់</button>
+          <button onclick="saveBooking()" class="flex-1 py-2.5 bg-brand-emerald text-brand-navy font-extrabold rounded-xl text-sm shadow kh">រក្សាទុកការកក់</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: SETTINGS & EDITABLE PRICE LIST                               -->
+  <!-- ===================================================================== -->
+  <div id="modal-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg kh">
+            <i class="fa-solid fa-sliders text-brand-lime mr-2"></i>
+            កំណត់តារាងតម្លៃ ម៉ោងបើក-បិទ និងអត្រាប្តូរប្រាក់ (Settings & Price List)
+          </h3>
+        </div>
+        <button onclick="closeModal('modal-settings')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- General Rates & Hours -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">អត្រាប្តូរប្រាក់ (1 USD = ? KHR)</label>
+            <input type="number" id="set-exchange-rate" step="50" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-extrabold text-sm bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">តម្លៃតារាងពេលថ្ងៃ ($/hr)</label>
+            <input type="number" id="set-day-rate" step="0.5" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-extrabold text-sm bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">តម្លៃពេលល្ងាច / ចុងសប្តាហ៍ ($/hr)</label>
+            <input type="number" id="set-peak-rate" step="0.5" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-extrabold text-sm bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">ម៉ោងចាប់ផ្តើមតម្លៃពេលល្ងាច (Peak Hour)</label>
+            <select id="set-peak-start" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-sm bg-white">
+              <option value="16">04:00 PM (16:00)</option>
+              <option value="17">05:00 PM (17:00)</option>
+              <option value="18">06:00 PM (18:00)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">ម៉ោងបើក-បិទ ចន្ទ-សុក្រ (Mon-Fri)</label>
+            <input type="text" id="set-weekday-hours" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-sm bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh">ម៉ោងបើក-បិទ សៅរ៍-អាទិត្យ (Sat-Sun)</label>
+            <input type="text" id="set-weekend-hours" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-sm bg-white">
+          </div>
+        </div>
+
+        <!-- Editable Price List Table -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-extrabold text-slate-900 kh">តារាងតម្លៃសេវាកម្ម និងទំនិញ (Editable Price List)</h4>
+            <button onclick="addNewPriceItemRow()" class="px-3 py-1.5 bg-brand-emerald/15 text-brand-emeraldDark hover:bg-brand-emerald/25 rounded-xl text-xs font-extrabold kh">
+              + បន្ថែមមុខទំនិញថ្មី
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-600 font-bold">
+                <tr>
+                  <th class="py-2.5 px-3">ឈ្មោះខ្មែរ (Khmer Name)</th>
+                  <th class="py-2.5 px-3">English Name</th>
+                  <th class="py-2.5 px-3">ប្រភេទ (Category)</th>
+                  <th class="py-2.5 px-3 w-28">តម្លៃ ($ USD)</th>
+                  <th class="py-2.5 px-3 w-16 text-center">លុប</th>
+                </tr>
+              </thead>
+              <tbody id="settings-price-tbody" class="divide-y divide-slate-200">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="resetDemoData()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold kh">
+          <i class="fa-solid fa-rotate-left mr-1"></i> កំណត់ទិន្នន័យដើមឡើងវិញ (Reset Demo)
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('modal-settings')" class="px-5 py-2.5 bg-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm kh">បិទ</button>
+          <button onclick="saveSettings()" class="px-6 py-2.5 bg-brand-emerald hover:bg-brand-emeraldDark text-brand-navy font-extrabold rounded-xl text-xs sm:text-sm shadow kh">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> រក្សាទុកការកែប្រែ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: CUSTOM PRICE ITEM MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-custom-item" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-brand-navy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-extrabold text-sm kh">បញ្ចូលទំនិញ/សេវាកម្មផ្ទាល់ខ្លួន</h3>
+        <button onclick="closeModal('modal-custom-item')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 kh">ឈ្មោះទំនិញ ឬសេវាកម្ម</label>
+          <input type="text" id="custom-item-name" placeholder="ឧ. ថ្លៃជួលតារាងពិសេស..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm kh">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1 kh">តម្លៃ ($ USD)</label>
+          <input type="number" id="custom-item-price" step="0.25" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold">
+        </div>
+        <button onclick="addCustomItemToCart()" class="w-full py-2.5 bg-brand-emerald text-brand-navy font-extrabold rounded-xl text-sm kh">បញ្ចូលទៅកន្ត្រក</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: PRINTABLE 80MM THERMAL RECEIPT                               -->
+  <!-- ===================================================================== -->
+  <div id="modal-receipt" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="bg-brand-navy text-white px-5 py-3.5 flex items-center justify-between no-print">
+        <h3 class="font-extrabold text-sm kh">
+          <i class="fa-solid fa-print text-brand-lime mr-2"></i>
+          វិក្កយបត្រ (80mm Thermal Receipt)
+        </h3>
+        <button onclick="closeModal('modal-receipt')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Receipt Scrollable Container -->
+      <div class="p-5 overflow-y-auto bg-slate-100 flex justify-center">
+        <div id="receipt-print-area" class="bg-white w-[300px] p-4 shadow-md text-slate-900 font-mono text-xs leading-snug">
+          <!-- Receipt content populated dynamically -->
+        </div>
+      </div>
+
+      <div class="p-4 bg-white border-t border-slate-200 flex gap-3 no-print">
+        <button onclick="closeModal('modal-receipt')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-sm kh">បិទ (Close)</button>
+        <button onclick="window.print()" class="flex-1 py-2.5 bg-brand-emerald hover:bg-brand-emeraldDark text-brand-navy font-extrabold rounded-xl text-sm shadow flex items-center justify-center gap-2 kh">
+          <i class="fa-solid fa-print"></i> ព្រីនវិក្កយបត្រ (Print)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. DEFAULT DATA & STATE INITIALIZATION
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'allstar_pickleball_pos_v1';
+
+    const DEFAULT_SETTINGS = {
+      exchangeRate: 4100,
+      dayRate: 6.00,
+      peakRate: 8.00,
+      peakStartHour: 17, // 5:00 PM
+      weekdayHours: '08:00 AM - 09:00 PM',
+      weekendHours: '07:00 AM - 09:00 PM',
+      attendant: 'រិទ្ធ ឧត្ដមប្រាជ្ញា (Rith Oudompragna)'
+    };
+
+    const DEFAULT_PRODUCTS = [
+      // Court & Sessions
+      { id: 'p1', kh: 'ជួលតារាងពេលថ្ងៃ (១ម៉ោង)', en: 'Court Rental - Daytime (1hr)', category: 'courts_sessions', price: 6.00, icon: 'fa-sun' },
+      { id: 'p2', kh: 'ជួលតារាងពេលល្ងាច/ចុងសប្តាហ៍', en: 'Court Rental - Peak/Weekend (1hr)', category: 'courts_sessions', price: 8.00, icon: 'fa-moon' },
+      { id: 'p3', kh: 'លេងរួមគ្នា (Open Play)', en: 'Open Play Session (Per Player)', category: 'courts_sessions', price: 3.00, icon: 'fa-users' },
+      { id: 'p4', kh: 'រាត្រីជួបជុំ (Social Night)', en: 'Social Night Entry', category: 'courts_sessions', price: 3.50, icon: 'fa-champagne-glasses' },
+      { id: 'p5', kh: 'រាត្រីអ្នកចាប់ផ្តើមដំបូង (Beginner Night)', en: 'Beginner Night + Coach Tips', category: 'courts_sessions', price: 4.00, icon: 'fa-seedling' },
+      { id: 'p6', kh: 'វគ្គបណ្តុះបណ្តាលជំនាញ (Skills Clinic)', en: 'Skills & Drills Clinic', category: 'courts_sessions', price: 5.00, icon: 'fa-graduation-cap' },
+      { id: 'p7', kh: 'រាត្រីនារី និងគ្រួសារ (Ladies & Family)', en: 'Ladies & Family Night', category: 'courts_sessions', price: 3.00, icon: 'fa-heart' },
+
+      // Rentals & Services
+      { id: 'p8', kh: 'ជួលដងវាយ (Paddle Rental)', en: 'Paddle Rental (Per Session)', category: 'rentals', price: 2.00, icon: 'fa-table-tennis-paddle-ball' },
+      { id: 'p9', kh: 'ជួលដងវាយ Carbon Pro', en: 'Pro Carbon Paddle Rental', category: 'rentals', price: 3.50, icon: 'fa-medal' },
+      { id: 'p10', kh: 'ជួលស្បែកជើងកីឡា (Court Shoes)', en: 'Court Shoes Rental', category: 'rentals', price: 2.50, icon: 'fa-shoe-prints' },
+      { id: 'p11', kh: 'ជួលម៉ាស៊ីនបាញ់បាល់ (១ម៉ោង)', en: 'Ball Machine Rental (1hr)', category: 'rentals', price: 10.00, icon: 'fa-robot' },
+      { id: 'p12', kh: 'សេវារុំដងកាន់ (Overgrip Service)', en: 'Overgrip Replacement Service', category: 'rentals', price: 2.50, icon: 'fa-wrench' },
+
+      // Drinks & Snacks
+      { id: 'p13', kh: 'ទឹកសុទ្ធ (Drinking Water)', en: 'Purified Drinking Water', category: 'drinks', price: 0.50, icon: 'fa-bottle-water' },
+      { id: 'p14', kh: 'ភេសជ្ជៈ Pocari Sweat', en: 'Pocari Sweat Electrolyte', category: 'drinks', price: 1.25, icon: 'fa-bolt' },
+      { id: 'p15', kh: 'កាហ្វេដូង / កាហ្វេទឹកកក', en: 'Coconut Coffee / Iced Latte', category: 'drinks', price: 1.75, icon: 'fa-mug-hot' },
+      { id: 'p16', kh: 'ភេសជ្ជៈ Sting / Coca-Cola', en: 'Sting Energy / Coca-Cola', category: 'drinks', price: 1.00, icon: 'fa-can-food' },
+      { id: 'p17', kh: 'កន្សែងត្រជាក់ (Cold Towel)', en: 'Refreshing Cold Towel', category: 'drinks', price: 0.50, icon: 'fa-snowflake' },
+      { id: 'p18', kh: 'ចេកអំបូង / អាហារសម្រន់', en: 'Energy Banana / Protein Snack', category: 'drinks', price: 0.75, icon: 'fa-apple-whole' },
+
+      // Pro Shop / Gear
+      { id: 'p19', kh: 'បាល់ Pickleball (១ គ្រាប់)', en: 'Outdoor/Indoor Pickleball (1 Ball)', category: 'shop', price: 2.00, icon: 'fa-circle-dot' },
+      { id: 'p20', kh: 'បាល់ Pickleball (១ ប្រអប់ ៣គ្រាប់)', en: 'Pickleball 3-Pack Box', category: 'shop', price: 5.50, icon: 'fa-box-open' },
+      { id: 'p21', kh: 'ស្កុតរុំដងវាយ (Pro Overgrip)', en: 'Tacky Pro Overgrip Tape', category: 'shop', price: 2.00, icon: 'fa-tape' },
+      { id: 'p22', kh: 'ដងវាយ Allstar Starter Paddle', en: 'Allstar Composite Paddle', category: 'shop', price: 35.00, icon: 'fa-trophy' }
+    ];
+
+    const WEEKLY_PROGRAMS = [
+      { day: 'ចន្ទ / Monday', time: '06:00 PM - 09:00 PM', titleKh: 'Open Play ប្រចាំសប្តាហ៍', titleEn: 'Monday Open Play', desc: 'លេងប្តូរគូគ្រប់កម្រិត (All skill levels welcome)', productId: 'p3', color: 'emerald' },
+      { day: 'អង្គារ / Tuesday', time: '06:00 PM - 08:30 PM', titleKh: 'រាត្រីអ្នកចាប់ផ្តើមដំបូង', titleEn: 'Beginner Night', desc: 'បង្រៀនច្បាប់លេងមូលដ្ឋាន និងហ្វឹកហាត់វាយបាល់', productId: 'p5', color: 'blue' },
+      { day: 'ពុធ / Wednesday', time: '06:00 PM - 09:00 PM', titleKh: 'រាត្រីជួបជុំមិត្តភាព', titleEn: 'Social Night', desc: 'លេងកម្សាន្ត តន្ត្រី និងភេសជ្ជៈជួបជុំ', productId: 'p4', color: 'purple' },
+      { day: 'ព្រហស្បតិ៍ / Thursday', time: '05:30 PM - 07:30 PM', titleKh: 'វគ្គបណ្តុះបណ្តាលជំនាញ', titleEn: 'Skills & Drills Clinic', desc: 'ពង្រឹងបច្ចេកទេស Dinking, Third Shot Drop & Volley', productId: 'p6', color: 'amber' },
+      { day: 'សុក្រ / Friday', time: '06:00 PM - 09:00 PM', titleKh: 'រាត្រីនារី និងគ្រួសារ', titleEn: 'Ladies & Family Night', desc: 'បរិយាកាសរីករាយសម្រាប់ស្ត្រី និងសមាជិកគ្រួសារ', productId: 'p7', color: 'rose' },
+      { day: 'សៅរ៍-អាទិត្យ / Weekend', time: '07:00 AM - 09:00 PM', titleKh: 'ការប្រកួតមិត្តភាពចុងសប្តាហ៍', titleEn: 'Weekend Open Play & Mini Matches', desc: 'បើកតារាងពេញមួយថ្ងៃ និងការប្រកួតខ្នាតតូច', productId: 'p3', color: 'teal' }
+    ];
+
+    let appState = {
+      settings: { ...DEFAULT_SETTINGS },
+      products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
+      courts: [
+        { id: 1, name: 'Court 1', khName: 'តារាងទី ១ (Indoor)', status: 'available', customer: '', startTime: null, mode: 'open', fixedHours: 2, hourlyRate: 6, tabItems: [] },
+        { id: 2, name: 'Court 2', khName: 'តារាងទី ២ (Indoor)', status: 'available', customer: '', startTime: null, mode: 'open', fixedHours: 2, hourlyRate: 6, tabItems: [] },
+        { id: 3, name: 'Court 3', khName: 'តារាងទី ៣ (Indoor)', status: 'available', customer: '', startTime: null, mode: 'open', fixedHours: 2, hourlyRate: 6, tabItems: [] }
+      ],
+      bookings: [],
+      cart: [],
+      paymentMethod: 'Cash USD',
+      transactions: []
+    };
+
+    let currentPosCategory = 'all';
+
+    // Load or Seed Demo State
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        } catch (e) {
+          console.error('Error loading state:', e);
+        }
+      } else {
+        seedInitialDemoData();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function seedInitialDemoData() {
+      const todayStr = getTodayDateStr();
+      const now = Date.now();
+      // Make Court 1 active as an example
+      appState.courts[0] = {
+        id: 1,
+        name: 'Court 1',
+        khName: 'តារាងទី ១ (Indoor)',
+        status: 'occupied',
+        customer: 'បង វណ្ណា (012 889 900)',
+        startTime: now - (42 * 60 * 1000), // started 42 mins ago
+        mode: 'fixed',
+        fixedHours: 2,
+        hourlyRate: getCurrentHourlyRate(),
+        tabItems: [
+          { id: 'p13', kh: 'ទឹកសុទ្ធ (Drinking Water)', en: 'Drinking Water', price: 0.50, qty: 4, category: 'drinks' },
+          { id: 'p8', kh: 'ជួលដងវាយ (Paddle Rental)', en: 'Paddle Rental', price: 2.00, qty: 2, category: 'rentals' }
+        ]
+      };
+
+      // Add sample bookings for today
+      appState.bookings = [
+        { id: 'b1', courtId: 2, date: todayStr, startHour: 17, duration: 2, name: 'ក្រុមបាត់ដំបង Smashers', phone: '093 111 222' },
+        { id: 'b2', courtId: 3, date: todayStr, startHour: 18, duration: 2, name: 'Dr. Dara & Friends', phone: '017 555 666' }
+      ];
+
+      // Add 2 sample completed transactions today
+      appState.transactions = [
+        {
+          id: 'AS-' + String(now - 7200000).slice(-6),
+          date: todayStr,
+          timestamp: now - 7200000,
+          attendant: 'រិទ្ធ ឧត្ដមប្រាជ្ញា (Rith Oudompragna)',
+          customer: 'សុខ ពិសិដ្ឋ',
+          courtLink: 'Court 2',
+          items: [
+            { kh: 'ជួលតារាងពេលថ្ងៃ (១ម៉ោង)', en: 'Court Rental - Daytime (1hr)', price: 6.00, qty: 2, category: 'courts_sessions' },
+            { kh: 'ភេសជ្ជៈ Pocari Sweat', en: 'Pocari Sweat', price: 1.25, qty: 2, category: 'drinks' }
+          ],
+          subtotal: 14.50,
+          discount: 0,
+          totalUsd: 14.50,
+          totalKhr: 14.50 * 4100,
+          paymentMethod: 'ABA KHQR',
+          cashReceived: 14.50,
+          changeUsd: 0,
+          changeKhr: 0
+        },
+        {
+          id: 'AS-' + String(now - 3600000).slice(-6),
+          date: todayStr,
+          timestamp: now - 3600000,
+          attendant: 'តុង ប៊ុនសុង (Tong Bunsong)',
+          customer: 'Walk-in Guest',
+          courtLink: 'None',
+          items: [
+            { kh: 'បាល់ Pickleball (១ ប្រអប់ ៣គ្រាប់)', en: 'Pickleball 3-Pack Box', price: 5.50, qty: 1, category: 'shop' },
+            { kh: 'កាហ្វេដូង / កាហ្វេទឹកកក', en: 'Coconut Coffee', price: 1.75, qty: 2, category: 'drinks' }
+          ],
+          subtotal: 9.00,
+          discount: 0,
+          totalUsd: 9.00,
+          totalKhr: 9.00 * 4100,
+          paymentMethod: 'Cash USD',
+          cashReceived: 10.00,
+          changeUsd: 1.00,
+          changeKhr: 4100
+        }
+      ];
+      saveState();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. UTILITY & FORMATTING HELPERS
+    // -----------------------------------------------------------------------
+    function getTodayDateStr() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatUSD(amount) {
+      return '$' + Number(amount || 0).toFixed(2);
+    }
+
+    function formatKHR(amountUsd) {
+      const khr = Math.round((Number(amountUsd || 0) * appState.settings.exchangeRate) / 100) * 100;
+      return khr.toLocaleString('en-US') + ' ៛';
+    }
+
+    function formatRawKHR(khrVal) {
+      return Math.round(khrVal).toLocaleString('en-US') + ' ៛';
+    }
+
+    function getCurrentHourlyRate() {
+      const now = new Date();
+      const day = now.getDay(); // 0 = Sun, 6 = Sat
+      const hour = now.getHours();
+      if (day === 0 || day === 6 || hour >= appState.settings.peakStartHour) {
+        return appState.settings.peakRate;
+      }
+      return appState.settings.dayRate;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-brand-navy text-white border border-brand-lime/40';
+      const icon = type === 'error' ? 'fa-circle-exclamation text-white' : 'fa-circle-check text-brand-lime';
+
+      toast.className = `${colors} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-auto transition-all duration-300 kh`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. LIVE CLOCK & HEADER STATUS
+    // -----------------------------------------------------------------------
+    function updateClockAndStatus() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) clockEl.textContent = timeStr;
+
+      const day = now.getDay();
+      const hour = now.getHours();
+      const isWeekend = (day === 0 || day === 6);
+      const openHour = isWeekend ? 7 : 8;
+      const closeHour = 21; // 9:00 PM
+
+      const statusEl = document.getElementById('club-open-status');
+      const dotEl = document.getElementById('club-open-dot');
+      if (hour >= openHour && hour < closeHour) {
+        statusEl.textContent = 'កំពុងបើកដំណើរការ (OPEN)';
+        statusEl.className = 'font-semibold text-emerald-300 kh';
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-brand-emerald animate-pulse';
+      } else {
+        statusEl.textContent = 'បិទទ្វារ (CLOSED)';
+        statusEl.className = 'font-semibold text-rose-400 kh';
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+      }
+
+      // Update live court timers every second
+      updateCourtTimersUI();
+    }
+
+    function changeAttendant(val) {
+      appState.settings.attendant = val;
+      saveState();
+      showToast(`បានប្តូរអ្នកគិតលុយទៅ៖ ${val}`);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. NAVIGATION TABS
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-brand-emerald', 'text-brand-navy', 'shadow');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+      });
+
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+      activeBtn.classList.add('bg-brand-emerald', 'text-brand-navy', 'shadow');
+
+      if (tabName === 'courts') {
+        renderCourts();
+        renderTimeline();
+      } else if (tabName === 'pos') {
+        renderPosItems();
+        renderCart();
+      } else if (tabName === 'schedule') {
+        renderSchedule();
+      } else if (tabName === 'reports') {
+        renderReports();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. COURT DASHBOARD & LIVE TIMERS
+    // -----------------------------------------------------------------------
+    function calculateCourtElapsedFee(court) {
+      if (court.status !== 'occupied' || !court.startTime) return { elapsedMs: 0, hoursBilled: 0, feeUsd: 0 };
+      const elapsedMs = Date.now() - court.startTime;
+      const elapsedHours = elapsedMs / (1000 * 60 * 60);
+
+      if (court.mode === 'fixed') {
+        const billedHrs = Math.max(court.fixedHours, Math.ceil(elapsedHours * 2) / 2);
+        return {
+          elapsedMs,
+          hoursBilled: court.fixedHours,
+          feeUsd: court.fixedHours * court.hourlyRate
+        };
+      } else {
+        // Open stopwatch: minimum 1 hour, then rounded to nearest 0.5 hr
+        const billedHrs = Math.max(1, Math.ceil(elapsedHours * 2) / 2);
+        return {
+          elapsedMs,
+          hoursBilled: billedHrs,
+          feeUsd: billedHrs * court.hourlyRate
+        };
+      }
+    }
+
+    function formatDurationHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateCourtTimersUI() {
+      appState.courts.forEach(court => {
+        if (court.status === 'occupied') {
+          const timerEl = document.getElementById(`court-timer-${court.id}`);
+          const feeEl = document.getElementById(`court-live-fee-${court.id}`);
+          if (timerEl && feeEl) {
+            const { elapsedMs, feeUsd } = calculateCourtElapsedFee(court);
+            const tabTotal = court.tabItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            timerEl.textContent = formatDurationHMS(elapsedMs);
+            feeEl.textContent = formatUSD(feeUsd + tabTotal);
+          }
+        }
+      });
+    }
+
+    function renderCourts() {
+      const grid = document.getElementById('courts-grid');
+      const occupiedCount = appState.courts.filter(c => c.status === 'occupied').length;
+      document.getElementById('badge-active-courts').textContent = `${occupiedCount}/3`;
+
+      grid.innerHTML = appState.courts.map(court => {
+        const isOccupied = court.status === 'occupied';
+        const { elapsedMs, hoursBilled, feeUsd } = calculateCourtElapsedFee(court);
+        const tabTotal = court.tabItems.reduce((sum, i) => sum + (i.price * i.qty), 0);
+        const grandCourtTotal = feeUsd + tabTotal;
+
+        if (!isOccupied) {
+          return `
+            <div class="bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm overflow-hidden flex flex-col justify-between transition hover:border-brand-emerald/60">
+              <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 uppercase tracking-wide">
+                      <i class="fa-solid fa-circle-check mr-1"></i> ទំនេរ (Available)
+                    </span>
+                    <h3 class="text-xl font-black text-slate-900 mt-2">${court.name}</h3>
+                    <p class="text-xs text-slate-500 kh">${court.khName}</p>
+                  </div>
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-brand-emerald flex items-center justify-center text-xl font-black border border-emerald-200">
+                    #${court.id}
+                  </div>
+                </div>
+
+                <!-- Mini Pickleball Court Graphic -->
+                <div class="my-4 h-24 rounded-xl bg-emerald-600/90 border-2 border-white shadow-inner relative flex items-center justify-center overflow-hidden">
+                  <div class="absolute inset-2 border border-white/80"></div>
+                  <div class="h-full w-0.5 bg-white/90"></div>
+                  <div class="absolute left-1/3 h-full w-px bg-white/50"></div>
+                  <div class="absolute right-1/3 h-full w-px bg-white/50"></div>
+                  <span class="relative z-10 bg-slate-900/75 text-white px-3 py-1 rounded-full text-xs font-bold kh">
+                    រួចរាល់សម្រាប់ការលេង
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-4 bg-slate-50 border-t border-slate-100 flex gap-2">
+                <button onclick="openStartCourtModal(${court.id})" class="flex-1 py-3 bg-brand-emerald hover:bg-brand-emeraldDark text-brand-navy font-extrabold rounded-xl text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition kh">
+                  <i class="fa-solid fa-play"></i> បើកម៉ោងលេង (Start)
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="bg-slate-900 text-white rounded-2xl border-2 border-brand-lime shadow-lg overflow-hidden flex flex-col justify-between">
+              <div class="p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-brand-lime text-brand-navy uppercase tracking-wide animate-pulse">
+                    <i class="fa-solid fa-stopwatch mr-1"></i> កំពុងលេង (In Use)
+                  </span>
+                  <span class="text-xs font-bold text-slate-300">${formatUSD(court.hourlyRate)}/hr</span>
+                </div>
+
+                <div class="flex items-baseline justify-between mt-1">
+                  <h3 class="text-xl font-black text-white">${court.name}</h3>
+                  <span id="court-timer-${court.id}" class="font-mono text-2xl font-black text-brand-lime">
+                    ${formatDurationHMS(elapsedMs)}
+                  </span>
+                </div>
+
+                <p class="text-xs text-slate-300 kh mt-1 truncate">
+                  <i class="fa-solid fa-user text-brand-emerald mr-1"></i> ${court.customer || 'Walk-in Player'}
+                  • <span class="text-slate-400">${court.mode === 'fixed' ? court.fixedHours + ' hrs fixed' : 'Open timer'}</span>
+                </p>
+
+                <!-- Current Tab Summary -->
+                <div class="mt-4 bg-slate-800/90 rounded-xl p-3 border border-slate-700 space-y-1.5 text-xs">
+                  <div class="flex justify-between text-slate-300">
+                    <span class="kh">ថ្លៃតារាង (${hoursBilled} hrs):</span>
+                    <span class="font-bold text-white">${formatUSD(feeUsd)}</span>
+                  </div>
+                  <div class="flex justify-between text-slate-300">
+                    <span class="kh">ភេសជ្ជៈ & សម្ភារៈ (${court.tabItems.reduce((s,i)=>s+i.qty,0)} items):</span>
+                    <span class="font-bold text-white">${formatUSD(tabTotal)}</span>
+                  </div>
+                  <div class="flex justify-between pt-1.5 border-t border-slate-700 text-sm font-extrabold">
+                    <span class="text-brand-lime kh">សរុបបច្ចុប្បន្ន:</span>
+                    <span id="court-live-fee-${court.id}" class="text-brand-lime">${formatUSD(grandCourtTotal)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 bg-slate-950/60 border-t border-slate-800 grid grid-cols-2 gap-2">
+                <button onclick="openCourtTabModal(${court.id})" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-700 transition kh">
+                  <i class="fa-solid fa-plus text-brand-lime"></i> ថែមភេសជ្ជៈ/បាល់
+                </button>
+                <button onclick="checkoutCourtToPos(${court.id})" class="py-2.5 px-3 bg-brand-lime hover:bg-brand-limeHover text-brand-navy font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow transition kh">
+                  <i class="fa-solid fa-cash-register"></i> គិតលុយ (Checkout)
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function openStartCourtModal(courtId) {
+      const court = appState.courts.find(c => c.id === courtId);
+      document.getElementById('start-court-id').value = courtId;
+      document.getElementById('start-court-title').textContent = `${court.name} (${court.khName})`;
+      document.getElementById('start-court-customer').value = '';
+
+      const rateSelect = document.getElementById('start-court-rate');
+      const currentDefault = getCurrentHourlyRate();
+      rateSelect.innerHTML = `
+        <option value="${appState.settings.dayRate}" ${currentDefault === appState.settings.dayRate ? 'selected' : ''}>
+          Daytime Rate - ${formatUSD(appState.settings.dayRate)} / hr
+        </option>
+        <option value="${appState.settings.peakRate}" ${currentDefault === appState.settings.peakRate ? 'selected' : ''}>
+          Peak / Weekend Rate - ${formatUSD(appState.settings.peakRate)} / hr
+        </option>
+      `;
+      openModal('modal-start-court');
+    }
+
+    function confirmStartCourt() {
+      const courtId = parseInt(document.getElementById('start-court-id').value);
+      const customer = document.getElementById('start-court-customer').value.trim() || 'Walk-in Guest';
+      const mode = document.getElementById('start-court-mode').value;
+      const fixedHours = parseFloat(document.getElementById('start-court-hours').value);
+      const hourlyRate = parseFloat(document.getElementById('start-court-rate').value);
+
+      const court = appState.courts.find(c => c.id === courtId);
+      court.status = 'occupied';
+      court.customer = customer;
+      court.startTime = Date.now();
+      court.mode = mode;
+      court.fixedHours = fixedHours;
+      court.hourlyRate = hourlyRate;
+      court.tabItems = [];
+
+      saveState();
+      closeModal('modal-start-court');
+      renderCourts();
+      showToast(`បានបើកម៉ោងលេងសម្រាប់ ${court.name} រួចរាល់!`);
+    }
+
+    function openCourtTabModal(courtId) {
+      const court = appState.courts.find(c => c.id === courtId);
+      document.getElementById('courttab-court-id').value = courtId;
+      document.getElementById('courttab-title').textContent = `${court.name} - ${court.customer}`;
+
+      const quickContainer = document.getElementById('courttab-quick-items');
+      const eligibleItems = appState.products.filter(p => p.category !== 'courts_sessions');
+      quickContainer.innerHTML = eligibleItems.map(p => `
+        <button onclick="addItemToCourtTab(${courtId}, '${p.id}')" class="p-2.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-brand-emerald rounded-xl text-left transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate kh">${p.kh}</div>
+            <div class="text-[10px] text-slate-500 truncate">${p.en}</div>
+          </div>
+          <span class="text-xs font-extrabold text-brand-emerald shrink-0">${formatUSD(p.price)}</span>
+        </button>
+      `).join('');
+
+      renderCourtTabCurrentList(court);
+      openModal('modal-court-tab');
+    }
+
+    function addItemToCourtTab(courtId, productId) {
+      const court = appState.courts.find(c => c.id === courtId);
+      const prod = appState.products.find(p => p.id === productId);
+      if (!court || !prod) return;
+
+      const existing = court.tabItems.find(i => i.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        court.tabItems.push({ ...prod, qty: 1 });
+      }
+      saveState();
+      renderCourtTabCurrentList(court);
+      renderCourts();
+      showToast(`បានបន្ថែម ${prod.kh} ចូល ${court.name}`);
+    }
+
+    function removeCourtTabItem(courtId, idx) {
+      const court = appState.courts.find(c => c.id === courtId);
+      court.tabItems.splice(idx, 1);
+      saveState();
+      renderCourtTabCurrentList(court);
+      renderCourts();
+    }
+
+    function renderCourtTabCurrentList(court) {
+      const listEl = document.getElementById('courttab-current-list');
+      if (court.tabItems.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 italic kh">មិនទាន់មានទំនិញបន្ថែមនៅឡើយទេ</p>`;
+        return;
+      }
+      listEl.innerHTML = court.tabItems.map((item, idx) => `
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+          <span class="font-semibold kh">${item.kh} <span class="text-brand-emerald font-extrabold">x${item.qty}</span></span>
+          <div class="flex items-center gap-2">
+            <span class="font-bold">${formatUSD(item.price * item.qty)}</span>
+            <button onclick="removeCourtTabItem(${court.id}, ${idx})" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkoutCourtToPos(courtId) {
+      const court = appState.courts.find(c => c.id === courtId);
+      if (!court || court.status !== 'occupied') return;
+
+      const { hoursBilled, feeUsd } = calculateCourtElapsedFee(court);
+
+      // Add court rental fee to POS cart
+      appState.cart.push({
+        id: 'court-fee-' + Date.now(),
+        kh: `ថ្លៃជួល ${court.name} (${hoursBilled} ម៉ោង)`,
+        en: `${court.name} Rental (${hoursBilled} hrs @ ${formatUSD(court.hourlyRate)}/hr)`,
+        price: court.hourlyRate,
+        qty: hoursBilled,
+        category: 'courts_sessions'
+      });
+
+      // Add any tab items to POS cart
+      court.tabItems.forEach(item => {
+        appState.cart.push({ ...item });
+      });
+
+      // Set customer & court link in POS
+      document.getElementById('cart-customer').value = court.customer;
+      document.getElementById('cart-court-link').value = court.name;
+
+      // Reset court status to available
+      court.status = 'available';
+      court.customer = '';
+      court.startTime = null;
+      court.tabItems = [];
+
+      saveState();
+      updateCartBadge();
+      switchTab('pos');
+      showToast(`បានផ្ទេរវិក្កយបត្រពី ${court.name} មកកាន់ POS រួចរាល់!`);
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. DAILY TIMELINE & ADVANCE BOOKING
+    // -----------------------------------------------------------------------
+    function renderTimeline() {
+      const dateInput = document.getElementById('timeline-date');
+      if (!dateInput.value) dateInput.value = getTodayDateStr();
+      const selectedDate = dateInput.value;
+
+      const hours = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; // 7 AM to 9 PM (last slot 8-9 PM)
+      const dayBookings = appState.bookings.filter(b => b.date === selectedDate);
+
+      let html = `
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600">
+              <th class="p-2.5 border border-slate-200 text-left w-32 kh">តារាង / ម៉ោង</th>
+              ${hours.map(h => {
+                const label = h === 12 ? '12PM' : h > 12 ? `${h-12}PM` : `${h}AM`;
+                return `<th class="p-2 border border-slate-200 text-center font-bold">${label}</th>`;
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      appState.courts.forEach(court => {
+        html += `<tr>
+          <td class="p-2.5 border border-slate-200 font-extrabold text-slate-900 bg-slate-50">
+            ${court.name}
+          </td>`;
+
+        for (let i = 0; i < hours.length; i++) {
+          const h = hours[i];
+          const booking = dayBookings.find(b => b.courtId === court.id && h >= b.startHour && h < (b.startHour + b.duration));
+
+          if (booking) {
+            if (h === booking.startHour) {
+              const span = Math.min(booking.duration, 21 - h);
+              html += `
+                <td colspan="${span}" class="p-1.5 border border-slate-200 bg-amber-100 text-amber-950">
+                  <div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-lg bg-amber-200/80 border border-amber-300">
+                    <div class="truncate">
+                      <div class="font-extrabold truncate kh">${booking.name}</div>
+                      <div class="text-[10px] text-amber-800">${booking.phone || ''} (${booking.duration}h)</div>
+                    </div>
+                    <button onclick="deleteBooking('${booking.id}')" title="លុបការកក់" class="text-rose-600 hover:text-rose-800 px-1">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                </td>
+              `;
+              i += (span - 1);
+            }
+          } else {
+            html += `
+              <td onclick="quickBookSlot(${court.id}, '${selectedDate}', ${h})" title="ចុចដើម្បីកក់ម៉ោងនេះ" class="p-2 border border-slate-200 hover:bg-emerald-50 cursor-pointer text-center text-slate-300 hover:text-brand-emerald transition">
+                +
+              </td>
+            `;
+          }
+        }
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      document.getElementById('timeline-container').innerHTML = html;
+    }
+
+    function openBookingModal() {
+      document.getElementById('book-date').value = document.getElementById('timeline-date').value || getTodayDateStr();
+      document.getElementById('book-name').value = '';
+      document.getElementById('book-phone').value = '';
+      openModal('modal-booking');
+    }
+
+    function quickBookSlot(courtId, dateStr, startHour) {
+      document.getElementById('book-court').value = courtId;
+      document.getElementById('book-date').value = dateStr;
+      document.getElementById('book-start-hour').value = startHour;
+      document.getElementById('book-name').value = '';
+      document.getElementById('book-phone').value = '';
+      openModal('modal-booking');
+    }
+
+    function saveBooking() {
+      const courtId = parseInt(document.getElementById('book-court').value);
+      const date = document.getElementById('book-date').value;
+      const startHour = parseInt(document.getElementById('book-start-hour').value);
+      const duration = parseInt(document.getElementById('book-duration').value);
+      const name = document.getElementById('book-name').value.trim();
+      const phone = document.getElementById('book-phone').value.trim();
+
+      if (!name) {
+        showToast('សូមបញ្ចូលឈ្មោះអ្នកកក់!', 'error');
+        return;
+      }
+
+      appState.bookings.push({
+        id: 'bk-' + Date.now(),
+        courtId,
+        date,
+        startHour,
+        duration,
+        name,
+        phone
+      });
+
+      saveState();
+      closeModal('modal-booking');
+      document.getElementById('timeline-date').value = date;
+      renderTimeline();
+      showToast(`បានកក់ Court ${courtId} សម្រាប់ ${name} រួចរាល់!`);
+    }
+
+    function deleteBooking(id) {
+      appState.bookings = appState.bookings.filter(b => b.id !== id);
+      saveState();
+      renderTimeline();
+      showToast('បានលុបការកក់តារាងរួចរាល់');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. POS ITEMS & CART CHECKOUT
+    // -----------------------------------------------------------------------
+    function setPosCategory(cat) {
+      currentPosCategory = cat;
+      document.querySelectorAll('.pos-cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+          btn.classList.add('bg-brand-navy', 'text-white');
+        } else {
+          btn.classList.remove('bg-brand-navy', 'text-white');
+          btn.classList.add('bg-slate-100', 'text-slate-700');
+        }
+      });
+      renderPosItems();
+    }
+
+    function renderPosItems() {
+      const search = (document.getElementById('pos-search').value || '').toLowerCase();
+      const grid = document.getElementById('pos-items-grid');
+
+      const filtered = appState.products.filter(p => {
+        const matchCat = currentPosCategory === 'all' || p.category === currentPosCategory;
+        const matchSearch = p.kh.toLowerCase().includes(search) || p.en.toLowerCase().includes(search);
+        return matchCat && matchSearch;
+      });
+
+      const catColors = {
+        courts_sessions: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        rentals: 'bg-blue-50 text-blue-700 border-blue-200',
+        drinks: 'bg-amber-50 text-amber-700 border-amber-200',
+        shop: 'bg-purple-50 text-purple-700 border-purple-200'
+      };
+
+      grid.innerHTML = filtered.map(p => `
+        <button onclick="addToCart('${p.id}')" class="bg-white hover:bg-emerald-50/40 p-3.5 rounded-2xl border border-slate-200 hover:border-brand-emerald shadow-sm text-left flex flex-col justify-between transition transform active:scale-[0.98] group">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="w-8 h-8 rounded-xl ${catColors[p.category] || 'bg-slate-100 text-slate-700'} border flex items-center justify-center text-xs">
+                <i class="fa-solid ${p.icon || 'fa-tag'}"></i>
+              </span>
+              <span class="text-sm font-black text-brand-emerald group-hover:scale-105 transition">${formatUSD(p.price)}</span>
+            </div>
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug kh line-clamp-2">${p.kh}</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${p.en}</p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="font-bold text-slate-400">${formatKHR(p.price)}</span>
+            <span class="text-brand-emerald font-extrabold">+ បន្ថែម</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function addToCart(productId) {
+      const prod = appState.products.find(p => p.id === productId);
+      if (!prod) return;
+
+      const existing = appState.cart.find(i => i.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        appState.cart.push({ ...prod, qty: 1 });
+      }
+      renderCart();
+      updateCartBadge();
+    }
+
+    function openCustomItemModal() {
+      document.getElementById('custom-item-name').value = '';
+      document.getElementById('custom-item-price').value = '';
+      openModal('modal-custom-item');
+    }
+
+    function addCustomItemToCart() {
+      const name = document.getElementById('custom-item-name').value.trim();
+      const price = parseFloat(document.getElementById('custom-item-price').value);
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('សូមបញ្ចូលឈ្មោះ និងតម្លៃឱ្យបានត្រឹមត្រូវ!', 'error');
+        return;
+      }
+      appState.cart.push({
+        id: 'custom-' + Date.now(),
+        kh: name,
+        en: name,
+        price: price,
+        qty: 1,
+        category: 'courts_sessions'
+      });
+      closeModal('modal-custom-item');
+      renderCart();
+      updateCartBadge();
+    }
+
+    function updateCartQty(idx, delta) {
+      const item = appState.cart[idx];
+      if (!item) return;
+      item.qty = Math.round((item.qty + delta) * 10) / 10;
+      if (item.qty <= 0) {
+        appState.cart.splice(idx, 1);
+      }
+      renderCart();
+      updateCartBadge();
+    }
+
+    function clearCart() {
+      appState.cart = [];
+      document.getElementById('cart-customer').value = '';
+      document.getElementById('cart-court-link').value = 'None';
+      document.getElementById('cart-discount-val').value = 0;
+      document.getElementById('cash-received').value = '';
+      renderCart();
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const count = appState.cart.reduce((sum, i) => sum + Math.ceil(i.qty), 0);
+      document.getElementById('badge-cart-count').textContent = count;
+    }
+
+    function getCartCalculations() {
+      const subtotal = appState.cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      const discVal = parseFloat(document.getElementById('cart-discount-val').value) || 0;
+      const discType = document.getElementById('cart-discount-type').value;
+
+      let discountUsd = 0;
+      if (discType === 'usd') {
+        discountUsd = Math.min(subtotal, discVal);
+      } else {
+        discountUsd = subtotal * (Math.min(100, discVal) / 100);
+      }
+
+      const totalUsd = Math.max(0, subtotal - discountUsd);
+      const totalKhr = Math.round((totalUsd * appState.settings.exchangeRate) / 100) * 100;
+      return { subtotal, discountUsd, totalUsd, totalKhr };
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById('cart-items-list');
+      if (appState.cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="h-36 flex flex-col items-center justify-center text-slate-400 text-xs text-center p-4">
+            <i class="fa-solid fa-basket-shopping text-2xl mb-2 text-slate-300"></i>
+            <p class="kh font-semibold">មិនទាន់មានទំនិញក្នុងវិក្កយបត្រទេ</p>
+            <p class="text-[11px]">ចុចលើទំនិញខាងឆ្វេង ឬគិតលុយពីតារាង</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = appState.cart.map((item, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-900 truncate kh">${item.kh}</div>
+              <div class="text-[10px] text-slate-500">${formatUSD(item.price)} x ${item.qty}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold">-</button>
+              <span class="w-7 text-center text-xs font-extrabold">${item.qty}</span>
+              <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold">+</button>
+            </div>
+            <div class="text-right w-16 shrink-0">
+              <div class="text-xs font-extrabold text-slate-900">${formatUSD(item.price * item.qty)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      updateCartTotals();
+    }
+
+    function updateCartTotals() {
+      const { subtotal, totalUsd, totalKhr } = getCartCalculations();
+      document.getElementById('cart-subtotal').textContent = formatUSD(subtotal);
+      document.getElementById('cart-total-usd').textContent = formatUSD(totalUsd);
+      document.getElementById('cart-total-khr').textContent = formatRawKHR(totalKhr);
+      calculateChange();
+    }
+
+    function selectPaymentMethod(pm) {
+      appState.paymentMethod = pm;
+      document.querySelectorAll('.pm-btn').forEach(btn => {
+        if (btn.dataset.pm === pm) {
+          btn.classList.remove('border', 'border-slate-200', 'bg-white', 'text-slate-700');
+          btn.classList.add('border-2', 'border-brand-emerald', 'bg-emerald-50', 'text-emerald-900');
+        } else {
+          btn.classList.remove('border-2', 'border-brand-emerald', 'bg-emerald-50', 'text-emerald-900');
+          btn.classList.add('border', 'border-slate-200', 'bg-white', 'text-slate-700');
+        }
+      });
+
+      const tenderBox = document.getElementById('cash-tender-box');
+      const currLabel = document.getElementById('tender-currency-label');
+      if (pm === 'ABA KHQR') {
+        tenderBox.classList.add('hidden');
+      } else {
+        tenderBox.classList.remove('hidden');
+        currLabel.textContent = pm === 'Cash KHR' ? 'KHR ៛' : 'USD $';
+        document.getElementById('cash-received').value = '';
+        calculateChange();
+      }
+    }
+
+    function calculateChange() {
+      const { totalUsd, totalKhr } = getCartCalculations();
+      const received = parseFloat(document.getElementById('cash-received').value) || 0;
+
+      if (appState.paymentMethod === 'ABA KHQR' || received <= 0) {
+        document.getElementById('change-usd').textContent = '$0.00';
+        document.getElementById('change-khr').textContent = '0 ៛';
+        return { changeUsd: 0, changeKhr: 0 };
+      }
+
+      let changeUsd = 0;
+      let changeKhr = 0;
+      if (appState.paymentMethod === 'Cash USD') {
+        changeUsd = Math.max(0, received - totalUsd);
+        changeKhr = Math.round((changeUsd * appState.settings.exchangeRate) / 100) * 100;
+      } else if (appState.paymentMethod === 'Cash KHR') {
+        changeKhr = Math.max(0, received - totalKhr);
+        changeUsd = changeKhr / appState.settings.exchangeRate;
+      }
+
+      document.getElementById('change-usd').textContent = formatUSD(changeUsd);
+      document.getElementById('change-khr').textContent = formatRawKHR(changeKhr);
+      return { changeUsd, changeKhr };
+    }
+
+    function processCheckout() {
+      if (appState.cart.length === 0) {
+        showToast('សូមជ្រើសរើសទំនិញ ឬសេវាកម្មជាមុនសិន!', 'error');
+        return;
+      }
+
+      const { subtotal, discountUsd, totalUsd, totalKhr } = getCartCalculations();
+      const { changeUsd, changeKhr } = calculateChange();
+      const customer = document.getElementById('cart-customer').value.trim() || 'Walk-in Guest';
+      const courtLink = document.getElementById('cart-court-link').value;
+      const receivedInput = parseFloat(document.getElementById('cash-received').value);
+
+      const tx = {
+        id: 'AS-' + String(Date.now()).slice(-6),
+        date: getTodayDateStr(),
+        timestamp: Date.now(),
+        attendant: appState.settings.attendant,
+        customer,
+        courtLink,
+        items: JSON.parse(JSON.stringify(appState.cart)),
+        subtotal,
+        discount: discountUsd,
+        totalUsd,
+        totalKhr,
+        paymentMethod: appState.paymentMethod,
+        cashReceived: isNaN(receivedInput) ? (appState.paymentMethod === 'Cash KHR' ? totalKhr : totalUsd) : receivedInput,
+        changeUsd,
+        changeKhr
+      };
+
+      appState.transactions.unshift(tx);
+      saveState();
+      clearCart();
+      showReceiptModal(tx);
+      showToast('ទូទាត់ប្រាក់បានជោគជ័យ!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. THERMAL RECEIPT MODAL (80MM)
+    // -----------------------------------------------------------------------
+    function showReceiptModal(tx) {
+      const dateObj = new Date(tx.timestamp);
+      const dateStr = dateObj.toLocaleDateString('en-GB') + ' ' + dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      const receiptHtml = `
+        <div class="text-center border-b border-dashed border-slate-400 pb-2.5 mb-2.5">
+          <div class="font-black text-sm tracking-tight">ALLSTAR PICKLEBALL CLUB</div>
+          <div class="kh font-bold text-xs">ក្លឹបអលស្តារផិក្លូលប៊ល</div>
+          <div class="text-[9px] font-bold tracking-widest mt-0.5">LEARN • PLAY • IMPROVE • ENJOY</div>
+          <div class="text-[10px] text-slate-600 kh mt-1">
+            ក្នុងបរិវេណ Allstar Sport Club ខាងលិចផ្សារណាត់ ក្រុងបាត់ដំបង
+          </div>
+          <div class="text-[10px] font-bold mt-0.5">Tel: 093 388 688</div>
+        </div>
+
+        <div class="text-[10px] space-y-0.5 border-b border-dashed border-slate-400 pb-2 mb-2">
+          <div class="flex justify-between"><span>Receipt #:</span><span class="font-bold">${tx.id}</span></div>
+          <div class="flex justify-between"><span>Date:</span><span>${dateStr}</span></div>
+          <div class="flex justify-between"><span>Staff:</span><span class="kh truncate max-w-[170px]">${tx.attendant.split('(')[0]}</span></div>
+          <div class="flex justify-between"><span>Customer:</span><span class="kh font-bold">${tx.customer}</span></div>
+          ${tx.courtLink && tx.courtLink !== 'None' ? `<div class="flex justify-between"><span>Court:</span><span class="font-bold">${tx.courtLink}</span></div>` : ''}
+        </div>
+
+        <table class="w-full text-[10px] mb-2">
+          <thead>
+            <tr class="border-b border-slate-300 text-left">
+              <th class="py-1">Item</th>
+              <th class="py-1 text-center">Qty</th>
+              <th class="py-1 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-dotted divide-slate-200">
+            ${tx.items.map(item => `
+              <tr>
+                <td class="py-1 pr-1">
+                  <div class="kh font-bold">${item.kh}</div>
+                  <div class="text-[9px] text-slate-500">${item.en}</div>
+                </td>
+                <td class="py-1 text-center align-top">${item.qty}</td>
+                <td class="py-1 text-right align-top font-bold">${formatUSD(item.price * item.qty)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="border-t border-dashed border-slate-400 pt-2 space-y-1 text-[11px]">
+          <div class="flex justify-between">
+            <span>Subtotal:</span>
+            <span>${formatUSD(tx.subtotal)}</span>
+          </div>
+          ${tx.discount > 0 ? `
+            <div class="flex justify-between text-slate-700">
+              <span>Discount:</span>
+              <span>-${formatUSD(tx.discount)}</span>
+            </div>
+          ` : ''}
+          <div class="flex justify-between font-black text-sm pt-1 border-t border-slate-300">
+            <span>TOTAL (USD):</span>
+            <span>${formatUSD(tx.totalUsd)}</span>
+          </div>
+          <div class="flex justify-between font-black text-xs">
+            <span>TOTAL (KHR):</span>
+            <span>${formatRawKHR(tx.totalKhr)}</span>
+          </div>
+        </div>
+
+        <div class="border-t border-dashed border-slate-400 mt-2 pt-2 text-[10px] space-y-0.5">
+          <div class="flex justify-between">
+            <span>Payment:</span>
+            <span class="font-bold">${tx.paymentMethod}</span>
+          </div>
+          ${tx.paymentMethod !== 'ABA KHQR' ? `
+            <div class="flex justify-between">
+              <span>Received:</span>
+              <span>${tx.paymentMethod === 'Cash KHR' ? formatRawKHR(tx.cashReceived) : formatUSD(tx.cashReceived)}</span>
+            </div>
+            <div class="flex justify-between font-bold">
+              <span>Change:</span>
+              <span>${formatUSD(tx.changeUsd)} / ${formatRawKHR(tx.changeKhr)}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="text-center mt-3 pt-2 border-t border-dashed border-slate-400 text-[10px]">
+          <div class="kh font-bold">សូមអរគុណ! សូមអញ្ជើញមកលេងម្តងទៀត!</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Rate: $1 = ${appState.settings.exchangeRate.toLocaleString()} ៛</div>
+        </div>
+      `;
+
+      document.getElementById('receipt-print-area').innerHTML = receiptHtml;
+      openModal('modal-receipt');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. WEEKLY SCHEDULE & PROGRAMS
+    // -----------------------------------------------------------------------
+    function renderSchedule() {
+      document.getElementById('sched-weekday-hours').textContent = appState.settings.weekdayHours;
+      document.getElementById('sched-weekend-hours').textContent = appState.settings.weekendHours;
+      document.getElementById('sched-day-price').textContent = `${formatUSD(appState.settings.dayRate)}/hr`;
+      document.getElementById('sched-night-price').textContent = `${formatUSD(appState.settings.peakRate)}/hr`;
+      document.getElementById('sched-wknd-price').textContent = `${formatUSD(appState.settings.peakRate)}/hr`;
+
+      const grid = document.getElementById('weekly-programs-grid');
+      grid.innerHTML = WEEKLY_PROGRAMS.map(prog => {
+        const prod = appState.products.find(p => p.id === prog.productId) || { price: 3.00 };
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/60 hover:bg-white hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-brand-navy text-brand-lime text-xs font-extrabold kh">
+                  ${prog.day}
+                </span>
+                <span class="text-xs font-bold text-slate-600">
+                  <i class="fa-regular fa-clock mr-1"></i>${prog.time}
+                </span>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900 kh mt-2">${prog.titleKh}</h3>
+              <p class="text-xs font-bold text-brand-emerald">${prog.titleEn}</p>
+              <p class="text-xs text-slate-600 kh mt-2">${prog.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between">
+              <div>
+                <span class="text-sm font-black text-slate-900">${formatUSD(prod.price)}</span>
+                <span class="text-[11px] text-slate-500 ml-1">(${formatKHR(prod.price)})</span>
+              </div>
+              <button onclick="enrollProgramToPos('${prog.productId}')" class="px-3.5 py-2 bg-brand-emerald hover:bg-brand-emeraldDark text-brand-navy font-extrabold rounded-xl text-xs transition kh">
+                + ចុះឈ្មោះ (POS)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enrollProgramToPos(productId) {
+      addToCart(productId);
+      switchTab('pos');
+      showToast('បានបញ្ចូលកម្មវិធីលេងទៅកាន់ POS រួចរាល់!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. SALES REPORT & CSV EXPORT
+    // -----------------------------------------------------------------------
+    function renderReports() {
+      const dateFilter = document.getElementById('report-date-filter');
+      if (!dateFilter.value) dateFilter.value = getTodayDateStr();
+      const targetDate = dateFilter.value;
+
+      const dayTxs = appState.transactions.filter(t => t.date === targetDate);
+
+      let totalUsd = 0;
+      let cashUsd = 0;
+      let khqrUsd = 0;
+      const catTotals = {
+        courts_sessions: 0,
+        rentals: 0,
+        drinks: 0,
+        shop: 0
+      };
+
+      dayTxs.forEach(tx => {
+        totalUsd += tx.totalUsd;
+        if (tx.paymentMethod === 'ABA KHQR') {
+          khqrUsd += tx.totalUsd;
+        } else {
+          cashUsd += tx.totalUsd;
+        }
+
+        tx.items.forEach(item => {
+          const cat = item.category || 'courts_sessions';
+          if (catTotals[cat] !== undefined) {
+            catTotals[cat] += (item.price * item.qty);
+          } else {
+            catTotals.courts_sessions += (item.price * item.qty);
+          }
+        });
+      });
+
+      document.getElementById('rep-total-usd').textContent = formatUSD(totalUsd);
+      document.getElementById('rep-total-khr').textContent = formatKHR(totalUsd);
+      document.getElementById('rep-tx-count').textContent = dayTxs.length;
+      document.getElementById('rep-cash-total').textContent = formatUSD(cashUsd);
+      document.getElementById('rep-cash-khr').textContent = formatKHR(cashUsd);
+      document.getElementById('rep-khqr-total').textContent = formatUSD(khqrUsd);
+      document.getElementById('rep-khqr-khr').textContent = formatKHR(khqrUsd);
+
+      const catLabels = [
+        { key: 'courts_sessions', kh: 'តារាង & កម្មវិធីលេង', en: 'Courts & Sessions', color: 'emerald' },
+        { key: 'rentals', kh: 'ជួលសម្ភារៈ & សេវា', en: 'Rentals & Services', color: 'blue' },
+        { key: 'drinks', kh: 'ភេសជ្ជៈ & អាហារ', en: 'Drinks & Snacks', color: 'amber' },
+        { key: 'shop', kh: 'សម្ភារៈកីឡា', en: 'Pro Shop', color: 'purple' }
+      ];
+
+      document.getElementById('rep-category-breakdown').innerHTML = catLabels.map(c => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-bold text-slate-600 kh">${c.kh}</div>
+          <div class="text-[10px] text-slate-400">${c.en}</div>
+          <div class="text-lg font-black text-slate-900 mt-1">${formatUSD(catTotals[c.key])}</div>
+          <div class="text-[11px] font-semibold text-slate-500">${formatKHR(catTotals[c.key])}</div>
+        </div>
+      `).join('');
+
+      const tbody = document.getElementById('rep-tx-table');
+      if (dayTxs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 kh">មិនមានទិន្នន័យលក់សម្រាប់ថ្ងៃនេះទេ</td></tr>`;
+      } else {
+        tbody.innerHTML = dayTxs.map(tx => {
+          const timeStr = new Date(tx.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+          const itemsSummary = tx.items.map(i => `${i.kh} (x${i.qty})`).join(', ');
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono font-bold text-slate-900">${tx.id}</td>
+              <td class="py-3 px-4 text-slate-600">${timeStr}</td>
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900 kh">${tx.customer}</div>
+                <div class="text-[10px] text-slate-500">${tx.courtLink !== 'None' ? tx.courtLink : 'Walk-in'}</div>
+              </td>
+              <td class="py-3 px-4 max-w-xs truncate kh text-slate-700" title="${itemsSummary}">${itemsSummary}</td>
+              <td class="py-3 px-4">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${tx.paymentMethod === 'ABA KHQR' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${tx.paymentMethod}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right">
+                <div class="font-black text-slate-900">${formatUSD(tx.totalUsd)}</div>
+                <div class="text-[10px] text-slate-500">${formatRawKHR(tx.totalKhr)}</div>
+              </td>
+              <td class="py-3 px-4 text-center">
+                <div class="flex items-center justify-center gap-1.5">
+                  <button onclick="reprintReceipt('${tx.id}')" title="ព្រីនវិក្កយបត្រឡើងវិញ" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+                    <i class="fa-solid fa-print"></i>
+                  </button>
+                  <button onclick="voidTransaction('${tx.id}')" title="លុបវិក្កយបត្រ (Void)" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function reprintReceipt(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (tx) showReceiptModal(tx);
+    }
+
+    function voidTransaction(txId) {
+      appState.transactions = appState.transactions.filter(t => t.id !== txId);
+      saveState();
+      renderReports();
+      showToast(`បានលុបវិក្កយបត្រ ${txId} រួចរាល់`);
+    }
+
+    function exportReportCSV() {
+      const targetDate = document.getElementById('report-date-filter').value || getTodayDateStr();
+      const dayTxs = appState.transactions.filter(t => t.date === targetDate);
+      if (dayTxs.length === 0) {
+        showToast('មិនមានទិន្នន័យសម្រាប់ Export ទេ!', 'error');
+        return;
+      }
+
+      let csv = 'Receipt ID,Date,Time,Attendant,Customer,Court,Payment Method,Total USD,Total KHR,Items\n';
+      dayTxs.forEach(tx => {
+        const timeStr = new Date(tx.timestamp).toLocaleTimeString('en-US');
+        const itemsStr = tx.items.map(i => `${i.en} x${i.qty}`).join(' | ').replace(/,/g, ' ');
+        csv += `${tx.id},${tx.date},${timeStr},"${tx.attendant}","${tx.customer}",${tx.courtLink},${tx.paymentMethod},${tx.totalUsd.toFixed(2)},${tx.totalKhr},"${itemsStr}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Allstar_Pickleball_Sales_${targetDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('បានទាញយកឯកសារ CSV រួចរាល់!');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. SETTINGS & EDITABLE PRICE LIST MODAL
+    // -----------------------------------------------------------------------
+    function openSettingsModal() {
+      document.getElementById('set-exchange-rate').value = appState.settings.exchangeRate;
+      document.getElementById('set-day-rate').value = appState.settings.dayRate;
+      document.getElementById('set-peak-rate').value = appState.settings.peakRate;
+      document.getElementById('set-peak-start').value = appState.settings.peakStartHour;
+      document.getElementById('set-weekday-hours').value = appState.settings.weekdayHours;
+      document.getElementById('set-weekend-hours').value = appState.settings.weekendHours;
+
+      renderSettingsPriceTable();
+      openModal('modal-settings');
+    }
+
+    function renderSettingsPriceTable() {
+      const tbody = document.getElementById('settings-price-tbody');
+      tbody.innerHTML = appState.products.map((p, idx) => `
+        <tr>
+          <td class="p-2">
+            <input type="text" value="${p.kh}" data-idx="${idx}" data-field="kh" class="set-prod-input w-full px-2 py-1 border border-slate-300 rounded-lg kh font-semibold">
+          </td>
+          <td class="p-2">
+            <input type="text" value="${p.en}" data-idx="${idx}" data-field="en" class="set-prod-input w-full px-2 py-1 border border-slate-300 rounded-lg">
+          </td>
+          <td class="p-2">
+            <select data-idx="${idx}" data-field="category" class="set-prod-input w-full px-2 py-1 border border-slate-300 rounded-lg">
+              <option value="courts_sessions" ${p.category === 'courts_sessions' ? 'selected' : ''}>Courts & Sessions</option>
+              <option value="rentals" ${p.category === 'rentals' ? 'selected' : ''}>Rentals & Services</option>
+              <option value="drinks" ${p.category === 'drinks' ? 'selected' : ''}>Drinks & Snacks</option>
+              <option value="shop" ${p.category === 'shop' ? 'selected' : ''}>Pro Shop</option>
+            </select>
+          </td>
+          <td class="p-2">
+            <input type="number" step="0.25" value="${p.price}" data-idx="${idx}" data-field="price" class="set-prod-input w-full px-2 py-1 border border-slate-300 rounded-lg font-extrabold text-brand-emerald">
+          </td>
+          <td class="p-2 text-center">
+            <button onclick="deleteSettingsProduct(${idx})" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-trash-can"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function addNewPriceItemRow() {
+      appState.products.push({
+        id: 'p-' + Date.now(),
+        kh: 'មុខទំនិញថ្មី',
+        en: 'New Item',
+        category: 'drinks',
+        price: 1.00,
+        icon: 'fa-tag'
+      });
+      renderSettingsPriceTable();
+    }
+
+    function deleteSettingsProduct(idx) {
+      appState.products.splice(idx, 1);
+      renderSettingsPriceTable();
+    }
+
+    function saveSettings() {
+      appState.settings.exchangeRate = parseFloat(document.getElementById('set-exchange-rate').value) || 4100;
+      appState.settings.dayRate = parseFloat(document.getElementById('set-day-rate').value) || 6.00;
+      appState.settings.peakRate = parseFloat(document.getElementById('set-peak-rate').value) || 8.00;
+      appState.settings.peakStartHour = parseInt(document.getElementById('set-peak-start').value) || 17;
+      appState.settings.weekdayHours = document.getElementById('set-weekday-hours').value.trim();
+      appState.settings.weekendHours = document.getElementById('set-weekend-hours').value.trim();
+
+      // Update products from inputs
+      document.querySelectorAll('.set-prod-input').forEach(el => {
+        const idx = parseInt(el.dataset.idx);
+        const field = el.dataset.field;
+        if (appState.products[idx]) {
+          appState.products[idx][field] = field === 'price' ? (parseFloat(el.value) || 0) : el.value;
+        }
+      });
+
+      // Also sync p1 and p2 court rental prices in product list
+      const p1 = appState.products.find(p => p.id === 'p1');
+      const p2 = appState.products.find(p => p.id === 'p2');
+      if (p1) p1.price = appState.settings.dayRate;
+      if (p2) p2.price = appState.settings.peakRate;
+
+      saveState();
+      syncHeaderAndBanners();
+      renderCourts();
+      renderPosItems();
+      renderSchedule();
+      closeModal('modal-settings');
+      showToast('បានរក្សាទុកការកំណត់ និងតារាងតម្លៃថ្មីរួចរាល់!');
+    }
+
+    function syncHeaderAndBanners() {
+      document.getElementById('header-exchange-rate').textContent = `$1 = ${appState.settings.exchangeRate.toLocaleString()} ៛`;
+      document.getElementById('banner-day-rate').textContent = `${formatUSD(appState.settings.dayRate)} / ម៉ោង`;
+      document.getElementById('banner-peak-rate').textContent = `${formatUSD(appState.settings.peakRate)} / ម៉ោង`;
+      document.getElementById('attendant-select').value = appState.settings.attendant;
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. APP BOOTSTRAP
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      syncHeaderAndBanners();
+      updateClockAndStatus();
+      setInterval(updateClockAndStatus, 1000);
+
+      renderCourts();
+      renderTimeline();
+      renderPosItems();
+      renderCart();
+      updateCartBadge();
+      renderSchedule();
+      renderReports();
+    });
+  </script>
+</body>
+</html>
